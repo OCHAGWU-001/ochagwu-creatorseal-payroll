@@ -1,0 +1,9 @@
+{
+  "name": "creatorseal-payroll",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/test.js",
+    "start": "python3 -m http.server 8080"
+  }
+}

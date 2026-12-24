@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreatorSeal Payroll — Private Creator & AI-Agent Payroll on BNB Chain</title>
+<meta name="description" content="Private creator and AI-agent payroll batches for BNB Chain via Hinkal: public batch proof, sealed individual amounts, per-creator selective disclosure. Built by Isaac Ochagwu Ijachi.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Arial,sans-serif;background:#07111f;color:#eef4ff;line-height:1.55}
+header{padding:34px 5vw 26px;background:linear-gradient(135deg,#0b2a4a,#123f2e)}
+h1{font-size:clamp(32px,5vw,56px);margin:10px 0 6px;line-height:1.08}
+h2{margin:0 0 10px;font-size:21px}h3{margin:16px 0 6px;font-size:16px}
+.lede{font-size:clamp(16px,2.2vw,20px);max-width:820px;color:#d7e6f7}
+.pill{display:inline-block;background:#173a5e;color:#cfe4ff;padding:5px 12px;border-radius:99px;margin:3px 4px 3px 0;font-size:13px;font-weight:700}
+.pill.gold{background:#f0b90b;color:#111}
+main{padding:24px 5vw;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;max-width:1440px;margin:0 auto}
+.card{background:#0e1d31;border:1px solid #24405f;border-radius:18px;padding:20px}
+.card.wide{grid-column:1/-1}
+label{display:block;margin:12px 0 5px;color:#bcd2ea;font-size:14px;font-weight:600}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #33587d;background:#081627;color:#fff;font-size:15px}
+button{margin:14px 8px 0 0;padding:12px 16px;border:0;border-radius:11px;background:#f0b90b;color:#111;font-weight:800;cursor:pointer;font-size:15px}
+button.ghost{background:#173a5e;color:#eef4ff}
+button[aria-pressed="true"]{background:#7bf1a8;color:#0a1a12}
+.out{white-space:pre-wrap;word-break:break-word;background:#06101d;padding:14px;border-radius:12px;min-height:80px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #24405f;vertical-align:top}
+th{color:#bcd2ea}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+.warn{color:#ffd166}.ok{color:#7bf1a8}.muted{color:#9fb6cf}
+.big{font-size:30px;font-weight:900}.row{display:flex;gap:22px;flex-wrap:wrap}.stat{min-width:130px}
+.stat small{display:block;color:#9fb6cf;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+footer{padding:10px 5vw 34px;color:#9fb6cf;max-width:1440px;margin:0 auto}
+a{color:#7cc4ff}code{background:#06101d;padding:2px 6px;border-radius:6px}
+pre{background:#06101d;padding:14px;border-radius:12px;overflow-x:auto;font-size:13px}
+.banner{border:1px solid #f0b90b;background:#241b02;color:#ffe9a8;border-radius:14px;padding:14px 18px;margin:20px 5vw 0;max-width:calc(1440px - 0px)}
+@media(min-width:1500px){.banner{margin-left:auto;margin-right:auto;max-width:1310px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="pill gold">BNB Privacy Hackathon</span><span class="pill">Hinkal Private Transactions track</span><span class="pill">BNB Chain · chainId 56</span>
+  <h1>CreatorSeal Payroll</h1>
+  <p class="lede">Pay a whole creator team — editors, designers, AI agents — in one private batch. The world sees proof the batch was funded. Nobody sees who earned what.</p>
+  <p>Built by <strong>Isaac Ochagwu Ijachi</strong> · <a href="https://github.com/OCHAGWU-001/ochagwu-creatorseal-payroll">GitHub repo</a> · Demo video in repo (<span class="mono">demo.mp4</span>)</p>
+</header>
+
+<div class="banner"><strong>Honest demo mode:</strong> this page seals batches, receipts and disclosure views locally in your browser. It moves no money and fakes no transaction. Live settlement is one real Hinkal SDK call (<code>depositAndWithdraw</code> on BNB Chain 56, see <code>hinkal-adapter.mjs</code>) that needs the payer's own funded wallet to sign — no key, seed or password is ever entered here.</div>
+
+<main>
+  <section class="card">
+    <h2>1 · Build the sealed batch</h2>
+    <p class="muted">Seeded demo payroll. Add your own payee, then switch views below — the public proof never changes what it reveals.</p>
+    <label for="name">Creator / AI agent</label><input id="name" value="Voice artist">
+    <label for="role">Role</label>
+    <select id="role"><option value="creator">Creator</option><option value="ai-agent">AI agent</option><option value="freelancer">Freelancer</option></select>
+    <label for="amount">Amount (USDT)</label><input id="amount" type="number" min="1" value="60">
+    <label for="wallet">Payee wallet (optional in demo, required to settle)</label><input id="wallet" placeholder="0x…">
+    <button onclick="add()">Add to sealed batch</button>
+    <button class="ghost" onclick="seed()">Reset demo</button>
+    <div class="out" id="addOut" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Public batch proof</h2>
+    <p class="muted">Exactly what anyone on the internet sees. Count, total, tamper-evident receipt head — nothing individual.</p>
+    <div class="row">
+      <div class="stat"><small>Batch</small><span class="mono" id="batchId">—</span></div>
+      <div class="stat"><small>Payees</small><span class="big" id="count">—</span></div>
+      <div class="stat"><small>Batch total</small><span class="big" id="total">—</span></div>
+    </div>
+    <p><small class="muted">RECEIPT-CHAIN HEAD (SHA-256)</small><br><span class="mono" id="head">—</span></p>
+    <table><thead><tr><th>Payee</th><th>Role</th><th>Amount</th><th>Receipt</th><th>Status</th></tr></thead><tbody id="pubRows"></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>3 · Who sees what?</h2>
+    <p class="muted">Same batch, three lenses. Demo codes are shown so judges can try them; production uses Hinkal viewing keys.</p>
+    <button id="btnPublic" aria-pressed="true" onclick="setView('public')">🌐 Public</button>
+    <button id="btnAuditor" aria-pressed="false" onclick="setView('auditor')">🧾 Auditor</button>
+    <button id="btnCreator" aria-pressed="false" onclick="setView('creator')">🎨 One creator</button>
+    <div id="auditorBox" hidden>
+      <label for="audCode">Auditor code (demo: AUDITOR-DEMO)</label><input id="audCode" value="AUDITOR-DEMO">
+      <button onclick="showAuditor()">Open auditor view</button>
+    </div>
+    <div id="creatorBox" hidden>
+      <label for="who">Creator</label><input id="who" value="Video editor">
+      <label for="code">Their disclosure code (demo codes in payer panel below)</label><input id="code" value="EDIT-4821">
+      <button onclick="reveal()">Reveal only mine</button>
+    </div>
+    <div class="out" id="viewOut" aria-live="polite"></div>
+    <h3>Payer panel — demo disclosure codes</h3>
+    <p class="mono" id="codes"></p>
+    <p class="muted">In production each creator gets a scoped, revocable viewing key — a bank or tax officer sees one line, never the payroll.</p>
+  </section>
+
+  <section class="card">
+    <h2>4 · Settle privately with Hinkal</h2>
+    <p>One SDK call pays the whole batch as a Public→Public private send: shielded from the payer, unshielded to each payee, with no on-chain link between them.</p>
+    <pre>npm install @hinkal/common
+
+const hinkal = await prepareEthersHinkal(signer, config);
+const { depositTxHash, scheduleId } =
+  await hinkal.depositAndWithdraw(
+    56,              // BNB Chain mainnet
+    tokenAddress,    // payroll stablecoin
+    recipientAmounts,    // bigint[] per payee
+    recipientAddresses); // payee wallets
+await hinkal.checkSendTransactionStatus(scheduleId);
+const auditorKey = hinkal.getNullifyingKey(); // read-only</pre>
+    <button onclick="showPlan()">Show exact settlement plan for this batch</button>
+    <div class="out" id="planOut" aria-live="polite"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>Why this wins the privacy argument — what leaks today vs what stays sealed</h2>
+    <table><thead><tr><th>Field</th><th>Normal public-chain payroll</th><th>CreatorSeal + Hinkal</th></tr></thead><tbody id="bench"></tbody></table>
+    <p class="muted">Every salary paid on a public chain is a permanent, searchable record: competitors poach with exact numbers, creators get targeted, AI-agent budgets leak strategy. CreatorSeal keeps the accountability (batch total + proof) and seals the people.</p>
+  </section>
+
+  <section class="card wide">
+    <h2>Judge checklist (60 seconds)</h2>
+    <table><tbody>
+      <tr><td>✅ Live demo</td><td>This page — build a batch, flip Public / Auditor / Creator views.</td></tr>
+      <tr><td>✅ Codebase</td><td><a href="https://github.com/OCHAGWU-001/ochagwu-creatorseal-payroll">github.com/OCHAGWU-001/ochagwu-creatorseal-payroll</a> — <code>core.js</code>, <code>hinkal-adapter.mjs</code>, 24 passing tests (<code>npm test</code>).</td></tr>
+      <tr><td>✅ Sponsor tech is the product</td><td>Hinkal <code>@hinkal/common</code>: <code>depositAndWithdraw</code> batch private send on BNB 56, <code>checkSendTransactionStatus</code>, nullifying-key auditor disclosure.</td></tr>
+      <tr><td>✅ Video</td><td><span class="mono">demo.mp4</span> in the repo (~2–3 min, narrated).</td></tr>
+      <tr><td>⚠️ Honest limit</td><td>No BSC testnet is listed in Hinkal docs and mainnet settlement spends real funds + relayer fee, so live settlement waits for Isaac's funded-wallet signature. Nothing here fakes a tx hash.</td></tr>
+    </tbody></table>
+  </section>
+</main>
+<footer>CreatorSeal Payroll · Isaac Ochagwu Ijachi · BNB Privacy Hackathon — Hinkal Private Transactions track. Demo records stay in this browser. Never enter a seed phrase, private key, PIN, BVN or NIN anywhere in this app.</footer>
+
+<script src="core.js"></script>
+<script>
+let rows = [], codes = {};
+const meta = { label: 'December creator payroll', currency: 'USDT' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function seed() {
+  rows = [
+    { creator: 'Video editor', role: 'creator', amount: 120 },
+    { creator: 'AI agent ops', role: 'ai-agent', amount: 75 },
+    { creator: 'Thumbnail designer', role: 'creator', amount: 40 },
+    { creator: 'Script writer', role: 'creator', amount: 85 },
+    { creator: 'Moderation agent', role: 'ai-agent', amount: 30 }
+  ];
+  codes = { 'Video editor': 'EDIT-4821', 'AI agent ops': 'AGENT-9054',
+            'Thumbnail designer': 'THUMB-3317', 'Script writer': 'WRITE-2210',
+            'Moderation agent': 'MOD-7788' };
+  $('addOut').textContent = 'Demo batch sealed: 5 payees. Try the Auditor and Creator views.';
+  render();
+}
+function render() {
+  const pub = CreatorSeal.publicView(rows, meta);
+  if (!pub.ok) { $('addOut').textContent = pub.errors.join('\n'); return; }
+  $('batchId').textContent = pub.batchId;
+  $('count').textContent = pub.payeeCount;
+  $('total').textContent = pub.batchTotal + ' USDT';
+  $('head').textContent = pub.proofHead;
+  $('pubRows').innerHTML = pub.rows.map(r =>
+    `<tr><td>${esc(r.payee)}</td><td>${esc(r.role)}</td><td>${esc(r.amount)}</td><td class="mono">${esc(r.receipt)}</td><td>${esc(r.status)}</td></tr>`).join('');
+  $('codes').textContent = Object.entries(codes).map(([k, v]) => `${k}: ${v}`).join('  ·  ');
+  setView(currentView, true);
+}
+function add() {
+  const name = $('name').value.trim(), amount = +$('amount').value, wallet = $('wallet').value.trim();
+  const row = { creator: name, role: $('role').value, amount };
+  if (wallet) row.wallet = wallet;
+  const errors = CreatorSeal.validateRows([row]);
+  if (errors.length) { $('addOut').textContent = '⚠️ ' + errors.join('\n'); return; }
+  rows.push(row);
+  if (!codes[name]) codes[name] = name.replace(/[^A-Za-z]/g, '').slice(0, 5).toUpperCase() + '-' + Math.floor(1000 + Math.random() * 9000);
+  $('addOut').textContent = `✅ ${name} added and sealed. Public proof updated — their amount is not in it. Their demo disclosure code is in the payer panel.`;
+  render();
+}
+let currentView = 'public';
+function setView(view, keep) {
+  currentView = view;
+  for (const [id, v] of [['btnPublic','public'],['btnAuditor','auditor'],['btnCreator','creator']])
+    $(id).setAttribute('aria-pressed', String(v === view));
+  $('auditorBox').hidden = view !== 'auditor';
+  $('creatorBox').hidden = view !== 'creator';
+  if (view === 'public')
+    $('viewOut').textContent = JSON.stringify(CreatorSeal.publicView(rows, meta), null, 2);
+  else if (!keep)
+    $('viewOut').textContent = view === 'auditor'
+      ? 'Enter the auditor code to open the full, chain-verified view.'
+      : 'Enter one creator + their code. Only their line opens.';
+}
+function showAuditor() {
+  $('viewOut').textContent = JSON.stringify(CreatorSeal.auditorView(rows, meta, $('audCode').value.trim()), null, 2);
+}
+function reveal() {
+  $('viewOut').textContent = JSON.stringify(CreatorSeal.disclose(rows, $('who').value.trim(), $('code').value.trim(), codes, meta), null, 2);
+}
+function showPlan() {
+  $('planOut').textContent = JSON.stringify(CreatorSeal.hinkalPlan(rows, {}), null, 2);
+}
+$('bench').innerHTML = CreatorSeal.leakBenchmark().map(b =>
+  `<tr><td><strong>${esc(b.field)}</strong></td><td>${esc(b.publicChain)}</td><td class="ok">${esc(b.creatorSeal)}</td></tr>`).join('');
+seed();
+</script>
+</body>
+</html>
