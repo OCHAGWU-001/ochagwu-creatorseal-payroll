@@ -1,9 +1,9 @@
-# CreatorSeal Payroll — 3-minute video script
+# CreatorSeal Payroll — demo video (demo.mp4, 1280x720, ~2:44)
+Narration: Isaac voice (avocado_v2:vdc_31875) segments 1/3/5, Ada voice (avocado_v2:qvd_04170) segments 2/4/6. Slides generated with PIL, assembled with ffmpeg. No seed/password shown.
 
-0:00 Hook: the real privacy problem in one sentence.
-0:20 Live demo: main flow end-to-end on the deployed website.
-1:40 Privacy design: what is public, what is encrypted/shielded, who can disclose.
-2:20 Honest limits + integration next step (credentials/testnet signing).
-2:45 Close: built by Isaac Ochagwu Ijachi for BNB Privacy Hackathon, repo + demo links.
-
-Record only after live URL + repo match final version; show no seed/password.
+1. Isaac (0:00) — Introducing CreatorSeal Payroll, built by Isaac Ochagwu Ijachi for the BNB Privacy Hackathon, Hinkal Private Transactions track. It pays a whole creator team, editors, designers, and AI agents, in one private batch on BNB Chain. The world sees proof the batch was funded. Nobody sees who earned what.
+2. Ada — Here is the problem. Pay people on a public chain, and every salary becomes a permanent, searchable record. Competitors can poach your editor with the exact number. Your AI agent budget leaks your strategy. And your designer's income stays visible to anyone with a block explorer, forever. Payroll needs accountability, but people deserve privacy.
+3. Isaac — This is the live demo. Five payees, creators and AI agents, sealed into one batch totalling three hundred and fifty USDT. The public view shows only the payee count, the batch total, and a tamper-evident SHA-256 receipt chain head. No names. No wallets. No individual amounts. Change any amount after sealing, and the chain head breaks. Our test suite proves the public view leaks none of it.
+4. Ada — The same batch has three lenses. The public sees proof, and nothing individual. An auditor, with a code or viewing key, opens the full chain-verified view. And each creator can reveal only their own line, the proof they show a bank, a landlord, or a tax officer, without exposing the whole payroll. One wrong code, and nothing is disclosed.
+5. Isaac — Settlement is one real Hinkal SDK call. Install the Hinkal common package, connect the payer wallet, and call depositAndWithdraw on BNB Chain, chain fifty-six, with every payee amount and address. Funds shield from the payer, then unshield to each payee, with no on-chain link between them. Then check each payout by schedule ID, and hand the auditor a read-only viewing key that can view, but never spend.
+6. Ada — Honest status. This demo moves no money and fakes no transaction. Hinkal lists BNB Chain mainnet as live, with no BSC testnet, so live settlement waits for Isaac's own funded wallet to sign. No private key is ever entered in the app. Try the live demo, read the code, and run the twenty-four tests. CreatorSeal Payroll. Accountability for the batch. Privacy for the people.
