@@ -11,8 +11,8 @@ Track: Hinkal Private Transactions ($2,500)
 | Team / builder | Isaac Ochagwu Ijachi (solo) |
 | GitHub repo | https://github.com/OCHAGWU-001/ochagwu-creatorseal-payroll |
 | Live demo / website | https://ochagwu-001.github.io/ochagwu-creatorseal-payroll/ |
-| Demo video | demo.mp4 in repo root (attach/upload the same file if HackQuest asks for a video file/link; 1280x720, ~2:44, narrated Isaac + Ada) |
-| X intro post | Post the thread in X-POST.md from @OCHAGWU001 with demo.mp4 attached to post 1, then paste that post URL here: <PASTE X POST URL AFTER POSTING> |
+| Demo video | demo.mp4 in repo root: https://github.com/OCHAGWU-001/ochagwu-creatorseal-payroll/blob/main/demo.mp4 (attach/upload the same file if HackQuest asks for a video file/link; 1280x720, ~2:44, narrated Isaac + Ada) |
+| X intro post | Post the thread in X-POST.md from @OCHAGWU001 with demo.mp4 attached to post 1, then paste that post URL here: https://x.com/OCHAGWU001/status/2136038988872052888 (live Thu 24 Dec 2026, without video attached — X upload failed) |
 | Public wallet address (only if asked) | 0xbfbb669fE893Ba9AcB4F35a292831cA984A74269 |
 | Chain | BNB Chain mainnet (chainId 56) for live settlement; demo runs fully client-side |
 | Stack | Vanilla JS/HTML/CSS (static GitHub Pages), Node test suite (24 assertions, zero dependencies), SHA-256 hash-chained receipts, @hinkal/common TypeScript SDK (prepareEthersHinkal, depositAndWithdraw, checkSendTransactionStatus, getNullifyingKey), ethers signer |
@@ -38,3 +38,6 @@ Live mainnet settlement has not been executed yet: it requires Isaac's funded wa
 ## Track fit (official brief)
 BNB Chain blog Hinkal brief: "Build a BNB Chain app with a private transaction flow at the core of what it does. Examples include payroll, merchant checkout, treasury and settlement, selective disclosure, and payments for AI agents or creators." CreatorSeal is payroll + selective disclosure + creator/AI-agent payments — three named examples in one product. Every HackQuest submission needs: codebase, app website, X intro post, video pitch (HackQuest page) — all four are ready above except the X post URL, which exists after parent posts the thread.
 Fee note (Hinkal docs, Dec 2026): relayer fee = flat fee (gas, per chain) + amount x variableRate/10000; Hinkal App sends/withdrawals 25 bps, API 10 bps + flat. Exact fee is quoted by the SDK/relayer at signing time — budget for it on top of payroll total + BNB gas.
+
+
+Video note Thu 24 Dec 2026: use https://github.com/OCHAGWU-001/ochagwu-creatorseal-payroll/blob/main/demo.mp4 (demo.mp4 in GitHub repo). YouTube upload failed file attach, held.
